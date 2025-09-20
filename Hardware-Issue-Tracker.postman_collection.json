@@ -1,0 +1,378 @@
+{
+  "info": {
+    "name": "硬體 Issue 管理系統 API",
+    "description": "硬體工程師 Issue 管理系統的完整 API 集合",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "version": "1.0.0"
+  },
+  "item": [
+    {
+      "name": "Issues",
+      "item": [
+        {
+          "name": "取得所有 Issues",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/issues",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "issues"]
+            },
+            "description": "取得所有 issues 的列表"
+          },
+          "response": [
+            {
+              "name": "成功回應",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/issues",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "issues"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"title\": \"電源模組過熱問題\",\n    \"description\": \"在長時間運行時，電源模組溫度超過規格限制，可能導致系統不穩定\",\n    \"priority\": \"high\",\n    \"status\": \"open\",\n    \"assignee\": \"張工程師\",\n    \"assigneeId\": 1,\n    \"createdAt\": \"2024-01-15T00:00:00.000Z\",\n    \"updatedAt\": \"2024-01-15T00:00:00.000Z\",\n    \"category\": \"電源設計\",\n    \"hardwareVersion\": \"v1.2\"\n  }\n]"
+            }
+          ]
+        },
+        {
+          "name": "取得特定 Issue",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/issues/{{issueId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "issues", "{{issueId}}"]
+            },
+            "description": "根據 ID 取得特定的 issue"
+          },
+          "response": [
+            {
+              "name": "成功回應",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/issues/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "issues", "1"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"title\": \"電源模組過熱問題\",\n  \"description\": \"在長時間運行時，電源模組溫度超過規格限制，可能導致系統不穩定\",\n  \"priority\": \"high\",\n  \"status\": \"open\",\n  \"assignee\": \"張工程師\",\n  \"assigneeId\": 1,\n  \"createdAt\": \"2024-01-15T00:00:00.000Z\",\n  \"updatedAt\": \"2024-01-15T00:00:00.000Z\",\n  \"category\": \"電源設計\",\n  \"hardwareVersion\": \"v1.2\"\n}"
+            },
+            {
+              "name": "Issue 不存在",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/issues/999",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "issues", "999"]
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": \"Issue 不存在\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "新增 Issue",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"新的硬體問題\",\n  \"description\": \"這是一個測試用的 issue 描述\",\n  \"priority\": \"medium\",\n  \"assigneeId\": 1,\n  \"category\": \"電源設計\",\n  \"hardwareVersion\": \"v1.0\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/issues",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "issues"]
+            },
+            "description": "新增一個新的 issue"
+          },
+          "response": [
+            {
+              "name": "成功新增",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"新的硬體問題\",\n  \"description\": \"這是一個測試用的 issue 描述\",\n  \"priority\": \"medium\",\n  \"assigneeId\": 1,\n  \"category\": \"電源設計\",\n  \"hardwareVersion\": \"v1.0\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/issues",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "issues"]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 4,\n  \"title\": \"新的硬體問題\",\n  \"description\": \"這是一個測試用的 issue 描述\",\n  \"priority\": \"medium\",\n  \"status\": \"open\",\n  \"assignee\": \"張工程師\",\n  \"assigneeId\": 1,\n  \"createdAt\": \"2024-01-20T10:00:00.000Z\",\n  \"updatedAt\": \"2024-01-20T10:00:00.000Z\",\n  \"category\": \"電源設計\",\n  \"hardwareVersion\": \"v1.0\"\n}"
+            },
+            {
+              "name": "缺少必填欄位",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"title\": \"只有標題\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/issues",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "issues"]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"error\": \"標題、描述和指派人員為必填欄位\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "更新 Issue",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"in_progress\",\n  \"assigneeId\": 2\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/issues/{{issueId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "issues", "{{issueId}}"]
+            },
+            "description": "更新 issue 的狀態或指派人員"
+          },
+          "response": [
+            {
+              "name": "成功更新",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"status\": \"in_progress\",\n  \"assigneeId\": 2\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                },
+                "url": {
+                  "raw": "{{baseUrl}}/api/issues/1",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "issues", "1"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"title\": \"電源模組過熱問題\",\n  \"description\": \"在長時間運行時，電源模組溫度超過規格限制，可能導致系統不穩定\",\n  \"priority\": \"high\",\n  \"status\": \"in_progress\",\n  \"assignee\": \"李工程師\",\n  \"assigneeId\": 2,\n  \"createdAt\": \"2024-01-15T00:00:00.000Z\",\n  \"updatedAt\": \"2024-01-20T10:30:00.000Z\",\n  \"category\": \"電源設計\",\n  \"hardwareVersion\": \"v1.2\"\n}"
+            }
+          ]
+        },
+        {
+          "name": "解決 Issue",
+          "request": {
+            "method": "PUT",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/issues/{{issueId}}/resolve",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "issues", "{{issueId}}", "resolve"]
+            },
+            "description": "將 issue 標記為已解決"
+          },
+          "response": [
+            {
+              "name": "成功解決",
+              "originalRequest": {
+                "method": "PUT",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/issues/1/resolve",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "issues", "1", "resolve"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"id\": 1,\n  \"title\": \"電源模組過熱問題\",\n  \"description\": \"在長時間運行時，電源模組溫度超過規格限制，可能導致系統不穩定\",\n  \"priority\": \"high\",\n  \"status\": \"resolved\",\n  \"assignee\": \"張工程師\",\n  \"assigneeId\": 1,\n  \"createdAt\": \"2024-01-15T00:00:00.000Z\",\n  \"updatedAt\": \"2024-01-20T11:00:00.000Z\",\n  \"category\": \"電源設計\",\n  \"hardwareVersion\": \"v1.2\"\n}"
+            }
+          ]
+        }
+      ],
+      "description": "Issue 相關的 API 端點"
+    },
+    {
+      "name": "Team",
+      "item": [
+        {
+          "name": "取得團隊成員",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/team",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "team"]
+            },
+            "description": "取得所有團隊成員的列表"
+          },
+          "response": [
+            {
+              "name": "成功回應",
+              "originalRequest": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/api/team",
+                  "host": ["{{baseUrl}}"],
+                  "path": ["api", "team"]
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "[\n  {\n    \"id\": 1,\n    \"name\": \"張工程師\",\n    \"role\": \"硬體設計\"\n  },\n  {\n    \"id\": 2,\n    \"name\": \"李工程師\",\n    \"role\": \"PCB 設計\"\n  },\n  {\n    \"id\": 3,\n    \"name\": \"王工程師\",\n    \"role\": \"韌體開發\"\n  },\n  {\n    \"id\": 4,\n    \"name\": \"陳工程師\",\n    \"role\": \"測試驗證\"\n  },\n  {\n    \"id\": 5,\n    \"name\": \"劉工程師\",\n    \"role\": \"系統整合\"\n  }\n]"
+            }
+          ]
+        }
+      ],
+      "description": "團隊成員相關的 API 端點"
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000",
+      "description": "API 基礎 URL"
+    },
+    {
+      "key": "issueId",
+      "value": "1",
+      "description": "測試用的 Issue ID"
+    }
+  ]
+}

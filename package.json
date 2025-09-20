@@ -1,0 +1,26 @@
+{
+  "name": "hardware-issue-tracker",
+  "version": "1.0.0",
+  "description": "簡單的硬體工程師 issue 管理系統",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "issue",
+    "tracker",
+    "hardware",
+    "bug",
+    "management"
+  ],
+  "author": "",
+  "license": "MIT"
+}

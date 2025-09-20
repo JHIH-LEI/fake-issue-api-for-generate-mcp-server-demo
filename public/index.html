@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>硬體 Issue 管理系統</title>
+    <link
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css"
+      rel="stylesheet"
+    />
+    <link
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+      rel="stylesheet"
+    />
+    <style>
+      .issue-card {
+        transition: transform 0.2s;
+        border-left: 4px solid #007bff;
+      }
+      .issue-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+      }
+      .priority-high {
+        border-left-color: #dc3545;
+      }
+      .priority-medium {
+        border-left-color: #ffc107;
+      }
+      .priority-low {
+        border-left-color: #28a745;
+      }
+      .status-open {
+        background-color: #f8f9fa;
+      }
+      .status-in_progress {
+        background-color: #fff3cd;
+      }
+      .status-resolved {
+        background-color: #d4edda;
+      }
+      .btn-resolve {
+        background: linear-gradient(45deg, #28a745, #20c997);
+        border: none;
+      }
+      .btn-resolve:hover {
+        background: linear-gradient(45deg, #218838, #1ea085);
+      }
+      .stats-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="navbar navbar-dark bg-dark">
+      <div class="container">
+        <span class="navbar-brand mb-0 h1">
+          <i class="fas fa-bug"></i> 硬體 Issue 管理系統
+        </span>
+      </div>
+    </nav>
+
+    <div class="container mt-4">
+      <!-- 統計卡片 -->
+      <div class="row mb-4">
+        <div class="col-md-3">
+          <div class="card stats-card">
+            <div class="card-body text-center">
+              <h5 class="card-title">總 Issues</h5>
+              <h2 id="totalIssues">0</h2>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+              <h5 class="card-title">進行中</h5>
+              <h2 id="inProgressIssues">0</h2>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card bg-success text-white">
+            <div class="card-body text-center">
+              <h5 class="card-title">已解決</h5>
+              <h2 id="resolvedIssues">0</h2>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="card bg-danger text-white">
+            <div class="card-body text-center">
+              <h5 class="card-title">高優先級</h5>
+              <h2 id="highPriorityIssues">0</h2>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 新增 Issue 按鈕 -->
+      <div class="row mb-4">
+        <div class="col">
+          <button
+            class="btn btn-primary btn-lg"
+            data-bs-toggle="modal"
+            data-bs-target="#addIssueModal"
+          >
+            <i class="fas fa-plus"></i> 新增 Issue
+          </button>
+        </div>
+      </div>
+
+      <!-- Issues 列表 -->
+      <div class="row">
+        <div class="col">
+          <div id="issuesList">
+            <!-- Issues 會動態載入到這裡 -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 新增 Issue Modal -->
+    <div class="modal fade" id="addIssueModal" tabindex="-1">
+      <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">新增 Issue</h5>
+            <button
+              type="button"
+              class="btn-close"
+              data-bs-dismiss="modal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <form id="addIssueForm">
+              <div class="mb-3">
+                <label for="issueTitle" class="form-label">標題 *</label>
+                <input
+                  type="text"
+                  class="form-control"
+                  id="issueTitle"
+                  required
+                />
+              </div>
+              <div class="mb-3">
+                <label for="issueDescription" class="form-label">描述 *</label>
+                <textarea
+                  class="form-control"
+                  id="issueDescription"
+                  rows="3"
+                  required
+                ></textarea>
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="issuePriority" class="form-label">優先級</label>
+                    <select class="form-select" id="issuePriority">
+                      <option value="low">低</option>
+                      <option value="medium" selected>中</option>
+                      <option value="high">高</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="issueAssignee" class="form-label"
+                      >指派給 *</label
+                    >
+                    <select class="form-select" id="issueAssignee" required>
+                      <option value="">請選擇工程師</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="issueCategory" class="form-label">類別</label>
+                    <select class="form-select" id="issueCategory">
+                      <option value="電源設計">電源設計</option>
+                      <option value="PCB 設計">PCB 設計</option>
+                      <option value="韌體">韌體</option>
+                      <option value="機械設計">機械設計</option>
+                      <option value="測試驗證">測試驗證</option>
+                      <option value="其他">其他</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="issueHardwareVersion" class="form-label"
+                      >硬體版本</label
+                    >
+                    <input
+                      type="text"
+                      class="form-control"
+                      id="issueHardwareVersion"
+                      placeholder="v1.0"
+                    />
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bs-dismiss="modal"
+            >
+              取消
+            </button>
+            <button type="button" class="btn btn-primary" onclick="addIssue()">
+              新增 Issue
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      let issues = [];
+      let teamMembers = [];
+
+      // 載入團隊成員
+      async function loadTeamMembers() {
+        try {
+          const response = await fetch('/api/team');
+          teamMembers = await response.json();
+
+          const select = document.getElementById('issueAssignee');
+          select.innerHTML = '<option value="">請選擇工程師</option>';
+          teamMembers.forEach((member) => {
+            const option = document.createElement('option');
+            option.value = member.id;
+            option.textContent = `${member.name} - ${member.role}`;
+            select.appendChild(option);
+          });
+        } catch (error) {
+          console.error('載入團隊成員失敗:', error);
+        }
+      }
+
+      // 載入 Issues
+      async function loadIssues() {
+        try {
+          const response = await fetch('/api/issues');
+          issues = await response.json();
+          renderIssues();
+          updateStats();
+        } catch (error) {
+          console.error('載入 Issues 失敗:', error);
+        }
+      }
+
+      // 渲染 Issues
+      function renderIssues() {
+        const container = document.getElementById('issuesList');
+        container.innerHTML = '';
+
+        if (issues.length === 0) {
+          container.innerHTML =
+            '<div class="alert alert-info">目前沒有 Issues</div>';
+          return;
+        }
+
+        issues.forEach((issue) => {
+          const issueCard = createIssueCard(issue);
+          container.appendChild(issueCard);
+        });
+      }
+
+      // 建立 Issue 卡片
+      function createIssueCard(issue) {
+        const div = document.createElement('div');
+        div.className = `col-12 mb-3`;
+
+        const priorityClass = `priority-${issue.priority}`;
+        const statusClass = `status-${issue.status}`;
+
+        const statusText = {
+          open: '開啟',
+          in_progress: '進行中',
+          resolved: '已解決',
+        };
+
+        const priorityText = {
+          low: '低',
+          medium: '中',
+          high: '高',
+        };
+
+        const priorityBadge = {
+          low: 'success',
+          medium: 'warning',
+          high: 'danger',
+        };
+
+        div.innerHTML = `
+                <div class="card issue-card ${priorityClass} ${statusClass}">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h5 class="card-title">
+                                    #${issue.id} ${issue.title}
+                                    <span class="badge bg-${
+                                      priorityBadge[issue.priority]
+                                    } ms-2">${
+          priorityText[issue.priority]
+        }</span>
+                                    <span class="badge bg-secondary ms-1">${
+                                      statusText[issue.status]
+                                    }</span>
+                                </h5>
+                                <p class="card-text">${issue.description}</p>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <small class="text-muted">
+                                            <i class="fas fa-user"></i> 指派給: ${
+                                              issue.assignee
+                                            }
+                                        </small>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <small class="text-muted">
+                                            <i class="fas fa-tag"></i> ${
+                                              issue.category
+                                            } | v${issue.hardwareVersion}
+                                        </small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-end">
+                                <div class="btn-group-vertical">
+                                    ${
+                                      issue.status !== 'resolved'
+                                        ? `
+                                        <button class="btn btn-resolve btn-sm mb-2" onclick="resolveIssue(${issue.id})">
+                                            <i class="fas fa-check"></i> 標記為已解決
+                                        </button>
+                                    `
+                                        : ''
+                                    }
+                                    <button class="btn btn-outline-secondary btn-sm" onclick="viewIssue(${
+                                      issue.id
+                                    })">
+                                        <i class="fas fa-eye"></i> 查看詳情
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col">
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i> 建立時間: ${new Date(
+                                      issue.createdAt,
+                                    ).toLocaleString('zh-TW')}
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+        return div;
+      }
+
+      // 更新統計
+      function updateStats() {
+        const total = issues.length;
+        const inProgress = issues.filter(
+          (i) => i.status === 'in_progress',
+        ).length;
+        const resolved = issues.filter((i) => i.status === 'resolved').length;
+        const highPriority = issues.filter((i) => i.priority === 'high').length;
+
+        document.getElementById('totalIssues').textContent = total;
+        document.getElementById('inProgressIssues').textContent = inProgress;
+        document.getElementById('resolvedIssues').textContent = resolved;
+        document.getElementById('highPriorityIssues').textContent =
+          highPriority;
+      }
+
+      // 新增 Issue
+      async function addIssue() {
+        const title = document.getElementById('issueTitle').value;
+        const description = document.getElementById('issueDescription').value;
+        const priority = document.getElementById('issuePriority').value;
+        const assigneeId = parseInt(
+          document.getElementById('issueAssignee').value,
+        );
+        const category = document.getElementById('issueCategory').value;
+        const hardwareVersion = document.getElementById(
+          'issueHardwareVersion',
+        ).value;
+
+        if (!title || !description || !assigneeId) {
+          alert('請填寫所有必填欄位');
+          return;
+        }
+
+        try {
+          const response = await fetch('/api/issues', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              title,
+              description,
+              priority,
+              assigneeId,
+              category,
+              hardwareVersion,
+            }),
+          });
+
+          if (response.ok) {
+            const newIssue = await response.json();
+            issues.push(newIssue);
+            renderIssues();
+            updateStats();
+
+            // 關閉 modal 並重置表單
+            const modal = bootstrap.Modal.getInstance(
+              document.getElementById('addIssueModal'),
+            );
+            modal.hide();
+            document.getElementById('addIssueForm').reset();
+
+            alert('Issue 新增成功！');
+          } else {
+            const error = await response.json();
+            alert('新增失敗: ' + error.error);
+          }
+        } catch (error) {
+          console.error('新增 Issue 失敗:', error);
+          alert('新增失敗，請稍後再試');
+        }
+      }
+
+      // 解決 Issue
+      async function resolveIssue(id) {
+        if (!confirm('確定要標記此 Issue 為已解決嗎？')) {
+          return;
+        }
+
+        try {
+          const response = await fetch(`/api/issues/${id}/resolve`, {
+            method: 'PUT',
+          });
+
+          if (response.ok) {
+            const updatedIssue = await response.json();
+            const index = issues.findIndex((i) => i.id === id);
+            issues[index] = updatedIssue;
+            renderIssues();
+            updateStats();
+            alert('Issue 已標記為解決！');
+          } else {
+            alert('更新失敗，請稍後再試');
+          }
+        } catch (error) {
+          console.error('解決 Issue 失敗:', error);
+          alert('更新失敗，請稍後再試');
+        }
+      }
+
+      // 查看 Issue 詳情
+      function viewIssue(id) {
+        const issue = issues.find((i) => i.id === id);
+        if (issue) {
+          alert(
+            `Issue #${issue.id}\n\n標題: ${issue.title}\n描述: ${
+              issue.description
+            }\n狀態: ${issue.status}\n指派給: ${
+              issue.assignee
+            }\n建立時間: ${new Date(issue.createdAt).toLocaleString('zh-TW')}`,
+          );
+        }
+      }
+
+      // 頁面載入時初始化
+      document.addEventListener('DOMContentLoaded', function () {
+        loadTeamMembers();
+        loadIssues();
+      });
+    </script>
+  </body>
+</html>
